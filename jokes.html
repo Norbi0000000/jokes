@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF‑8">
+  <title>Vicces API oldal</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Vicc API</h1>
+    <div class="form-group">
+      <button id="random-btn" class="btn btn-primary">Véletlenszerű vicc</button>
+    </div>
+    <div class="form-group">
+      <label for="id-input">ID alapján:</label>
+      <input id="id-input" type="number" class="form-control" placeholder="Viccid">
+      <button id="id-btn" class="btn btn-secondary mt-2">Lekérés</button>
+    </div>
+    <div class="form-group">
+      <label for="type-select">Típus alapján:</label>
+      <select id="type-select" class="form-control">
+        <option value="general">General</option>
+        <option value="programming">Programming</option>
+      </select>
+      <button id="type-btn" class="btn btn-secondary mt-2">Lekérés</button>
+    </div>
+    <div id="joke-display" class="border p-3 bg-light"></div>
+  </div>
+
+  <script>
+    async function fetchJokeByUrl(url) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Hiba: ' + res.status);
+        return await res.json();
+      } catch (e) {
+        return { error: e.message };
+      }
+    }
+
+    function showJoke(data) {
+      const disp = document.getElementById('joke-display');
+      if (data.error) {
+        disp.textContent = data.error;
+      } else if (data.setup && data.punchline) {
+        disp.innerHTML = '<strong>' + data.setup + '</strong><br>' + data.punchline;
+      } else {
+        disp.textContent = JSON.stringify(data);
+      }
+
+      
+      const btn = document.createElement('button');
+      btn.textContent = 'Új vicc';
+      btn.className = 'btn btn-link';
+      btn.addEventListener('click', () => {
+
+      });
+      disp.appendChild(document.createElement('br'));
+      disp.appendChild(btn);
+    }
+
+    document.getElementById('random-btn').onclick = async () => {
+      const data = await fetchJokeByUrl('https://official-joke-api.appspot.com/jokes/random');
+      showJoke(data);
+    };
+    document.getElementById('id-btn').onclick = async () => {
+      const id = document.getElementById('id-input').value;
+      if (!id) return;
+      const data = await fetchJokeByUrl('https://official-joke-api.appspot.com/jokes/' + id);
+      showJoke(data);
+    };
+    document.getElementById('type-btn').onclick = async () => {
+      const type = document.getElementById('type-select').value;
+      const data = await fetchJokeByUrl('https://official-joke-api.appspot.com/jokes/' + type + '/random');
+      showJoke(data[0] || data);
+    };
+  </script>
+</body>
+</html>
